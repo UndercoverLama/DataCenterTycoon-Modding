@@ -431,8 +431,10 @@ working. Go online in Steam (or restart it); the game notices by itself.
 **What the game does to keep players safe**
 
 - **Mods with program logic ask first.** A mod with cooked content (`Paks/`) or scripts runs Blueprints inside the player's
-  game. Before such a mod runs on a PC for the first time, also when a guest joins a host who uses it, the game asks the
-  player to allow it. A player who says no plays without the mod (and can't join a game that needs it).
+  game. Before a game starts with such a mod for the first time (new game, load, continue), the game asks the player to
+  allow it, once per mod. Cancel starts nothing; the player can take the mod out of the game instead. A guest who joins a
+  host with such a mod is sent back to the menu, asked there, and joins again. The permission can be given and taken back
+  at any time under Mods > Installed ("Allow program logic" / "Withdraw permission").
 - **Links.** Blueprints of mods can't open web pages or other programs (`Launch URL` does nothing in the game).
 - **Tweaks reach the game's values only.** Targets are the game's own settings classes, data assets and actors, and
   content of mods. Engine classes, classes and functions themselves, event bindings and references to engine objects are
