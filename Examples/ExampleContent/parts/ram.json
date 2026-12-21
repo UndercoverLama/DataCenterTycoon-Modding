@@ -1,0 +1,1 @@
+{ "parts": [ { "id": "ram_512", "base": "ram_64", "name": "@ram512", "price": 4500, "set": { "RamGB": 512, "PowerWatts": 24 } } ] }

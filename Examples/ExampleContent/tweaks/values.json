@@ -1,0 +1,4 @@
+{ "tweaks": [
+  { "target": "asset:/Game/DCT/Data/DA_DCT_HardwareCatalog", "set": { "MaxCableLength": 5000 } },
+  { "target": "asset:/Game/DCT/Data/DA_Build_ServerRackT2*", "mul": { "Cost": 0.5 } },
+] }

@@ -1,0 +1,4 @@
+{ "tweaks": [
+  // Reference.md > DCTSupplySettings lists every value of the supply system.
+  { "target": "settings:DCTSupplySettings", "mul": { "FreightDeliverySeconds": 0.5 } },
+] }

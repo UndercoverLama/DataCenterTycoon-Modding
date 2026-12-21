@@ -1,0 +1,12 @@
+{
+  // The smallest useful mod: one value change. Copy this folder to %LOCALAPPDATA%\AITycoon\Saved\Mods\
+  "id": "FastDelivery",
+  "name": "Fast Delivery",
+  "version": "1.0.0",
+  "author": "DataCenter Tycoon",
+  "description": "Freight arrives twice as fast.",
+  "game_version": "1.0.3",
+  "gameplay": true,
+  "multiplayer": "host_only",
+  "tags": ["Tweaks", "QoL"]
+}

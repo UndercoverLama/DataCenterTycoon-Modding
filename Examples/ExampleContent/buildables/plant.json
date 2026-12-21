@@ -1,0 +1,1 @@
+{ "buildables": [ { "id": "GoldenPlant", "base": "DA_Build_Plant", "name": "@golden", "description": "@golden_desc", "price": 9999, "unlock_level": 2 } ] }

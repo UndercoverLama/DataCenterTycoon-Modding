@@ -1,0 +1,16 @@
+{
+  // Shows every kind of data file: tweaks, a new part, item, outfit and buildable, texts in two languages and a player setting.
+  "id": "ExampleContent",
+  "name": "Example Content",
+  "version": "1.0.0",
+  "author": "DataCenter Tycoon",
+  "description": "Longer cables, cheaper T2 racks, a 512 GB RAM stick, a golden fuse, a golden cap and a golden plant.",
+  "descriptions": { "de": "Längere Kabel, günstigere T2-Racks, ein 512-GB-RAM-Riegel, eine goldene Sicherung, eine goldene Kappe und eine goldene Pflanze." },
+  "game_version": "1.0.3",
+  "gameplay": true,
+  "tags": ["Tweaks", "Content"],
+  "settings": [
+    { "key": "bonus", "type": "number", "default": 5, "min": 0, "max": 10, "step": 1, "label": { "en": "Bonus", "de": "Bonus" },
+      "help": "Read by Blueprints with Get Mod Setting Number (this example has none)." },
+  ],
+}
