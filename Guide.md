@@ -414,9 +414,14 @@ working. Go online in Steam (or restart it); the game notices by itself.
 
 - **Cooked content stays loaded** until the game restarts. If a player plays a game with your ModKit mod and then a game
   without it, its replaced game assets stay replaced until the restart. The game says so.
-- **`all:` tweaks** change actors directly. They are not put back when the game ends (the actors are gone then anyway),
-  but a path through a reference (an actor's data asset) changes that asset for the rest of the session. Prefer
-  `asset:` and `settings:` targets.
+- **`all:` tweaks** change actors and their components directly. They are not put back when the game ends (the actors
+  are gone then anyway). A path that leads from an actor into an asset is refused: change the asset with an `asset:`
+  target, which is put back when the game ends.
+- **Sizes.** A JSON file: 8 MB, nested at most 64 levels deep. Per folder 256 files, per tweaks file 2,000 entries with
+  256 values each. `mod.json`: name 128, author 64, description 8,000 characters, 64 settings, 64 entries per list. A mod
+  adds at most 24 layouts with up to 160 pieces each. Pictures: png, jpg or bmp, up to 2048 x 2048. **Set Mod Data**: 512
+  keys per mod, 16,000 characters per value. A mod shows at most 50 problems on the Mods page; `DCTMods.log` writes the
+  same warning once per session and stops at 4 MB.
 - **Your mod's own new parts and items** can be changed by your own tweaks (data files are applied first).
 - **Engine version**: the ModKit is Unreal Engine 5.8. When the game moves to a newer engine, mods with cooked content
   need to be packaged again with the new kit. Data-only mods keep working.
@@ -430,16 +435,57 @@ working. Go online in Steam (or restart it); the game notices by itself.
 
 **What the game does to keep players safe**
 
+Mods come from the Workshop to players who do not know you, so the game treats every mod file as untrusted. Nothing here
+keeps you from adding content; it keeps a mod from reaching things that have nothing to do with the game.
+
 - **Mods with program logic ask first.** A mod with cooked content (`Paks/`) or scripts runs Blueprints inside the player's
-  game. Before a game starts with such a mod for the first time (new game, load, continue), the game asks the player to
-  allow it, once per mod. Cancel starts nothing; the player can take the mod out of the game instead. A guest who joins a
-  host with such a mod is sent back to the menu, asked there, and joins again. The permission can be given and taken back
-  at any time under Mods > Installed ("Allow program logic" / "Withdraw permission").
-- **Links.** Blueprints of mods can't open web pages or other programs (`Launch URL` does nothing in the game).
-- **Tweaks reach the game's values only.** Targets are the game's own settings classes, data assets and actors, and
-  content of mods. Engine classes, classes and functions themselves, event bindings and references to engine objects are
-  refused with a line in `DCTMods.log`. Object references in a value must point into `/Game/...` or mod content.
+  game. Before a game starts with such a mod for the first time (new game, load, continue), the game shows the dialog
+  "Community content": the mod is not official, another player made it, and odd behaviour should be reported on the
+  Workshop. Below it stands where the mod comes from (the Workshop item with its number, or a local folder). Cancel starts
+  nothing. A guest who joins a host with such a mod is sent back to the menu, asked there, and joins again. The permission
+  can be given and taken back at any time under Mods > Installed ("Allow this mod" / "Withdraw permission").
+- **An update asks again.** The player's OK is for the paks and scripts as they were. When an update changes a file under
+  `Paks/` or the `scripts` list, the question comes once more and says that the mod was updated. Updates that only change
+  JSON data, texts or pictures do not ask.
+- **What Blueprints of mods can't call.** These nodes do nothing in the game and leave a line in `DCTMods.log`:
+  - files: Export Render Target, Export Texture 2D, Import File as Texture 2D, recording sound into a file;
+  - saved games of the player: Save / Load / Delete Game in Slot and Does Save Game Exist only work for a slot of your
+    own with a plain name (letters, digits, `_` and `-`, at most 64, not starting with `DCT`). Data that belongs to one
+    game of the player goes into the save with **Set Mod Data**;
+  - internet: Download Image, opening URLs in a media player, every session / achievement / leaderboard node;
+  - the console and programs: Execute Console Command, Launch URL, Open Level;
+  - the player's settings file (Save Settings, Apply Settings of the game user settings);
+  - Steam: friends list, invites, hosting, joining and leaving lobbies, the player's Steam id; the microphone.
+  Everything else works as in any Unreal project: actors, components, widgets, timers, sounds, Niagara, the game's own
+  classes and the **DCT | Mods** functions.
+- **Tweaks and Get / Set Game Value reach values of the game and of mods.**
+  - Targets: objects of the game's own classes and of content classes (yours too), wherever they live. That includes
+    widgets and other objects made while the game runs, and objects of engine classes that are a part of them (a button
+    in a widget, a component of an actor).
+  - Reading works on every value of such an object.
+  - Writing works on values the game or a mod declares, and on values of the engine that are meant to be edited
+    (Edit Anywhere / Blueprint Read Write). Read-only values of the engine, references the engine declares and event
+    bindings stay as they are.
+  - A reference in a value must point into `/Game/...` or mod content.
+  - Never a target: classes and functions themselves, defaults of engine classes, the player's settings and saved games,
+    Steam and the mod system.
+  - `"set"` in parts and buildables changes the new thing itself; it does not follow references into other objects (use a
+    tweak for those).
+- **Paths.** A path in a mod file is a plain long path (`/Game/Folder/Asset`), without `//` or `..`. An asset pattern has
+  one or two `*` in the asset name and none in the folder (`asset:/Game/DCT/Data/DA_Build_Server*`).
 - **Files.** The game reads `mod.json`, the JSON files in the folders named in [section 4](#4-the-mod-folder), pictures
-  named by your data files, `preview.png` and the paks under `Paks/`. Other files are ignored. A script class must lie in
-  your mod's own content (`/<Id>/...`).
-- **Names.** A mod id can't be `Game`, `Engine`, `Script` or the name of one of the game's own plugins.
+  named by your data files (png, jpg, bmp inside the mod folder), `preview.png` and the paks under `Paks/`. Other files
+  are ignored. A script class must lie in your mod's own content (`/<Id>/...`). The content plugin of a mod has no code
+  modules and names no other plugins.
+- **Names.** A mod id can't be `Game`, `Engine`, `Script`, the name of one of the game's own plugins or a device name of
+  Windows (`CON`, `NUL`, `COM1` ...).
+- **Blocked mods.** A mod that Steam marks as banned, or that the developer switched off, shows "blocked" on the Mods page
+  and does not run.
+
+**For players: when a mod causes trouble**
+
+- Add `-DCTNoMods` to the game's launch options in Steam (Properties > General). The game then starts as if it had no mod
+  support; saves load without their mods and keep the mods' things for later.
+- After the game ended without being closed while mods were running, loading that save asks whether to load it without
+  mods.
+- A mod whose `mod.json` ended the game while it was read is skipped at the next start and listed with that reason.
