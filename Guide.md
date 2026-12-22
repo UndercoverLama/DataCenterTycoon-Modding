@@ -354,7 +354,9 @@ Every function and event with its parameters is in Reference.md.
 **Co-op**
 
 - The host's mods decide. Players who join need every mod marked `all` (see [section 5](#5-modjson)), in the same version.
-- A player without them is told which mods are missing and gets a list to subscribe. After that they join again.
+- When the host starts a game from the lobby, or a player joins a running game, a player who has every mod gets them
+  switched on and plays. A player who misses any (or has not allowed one with program logic yet) lands in the own menu with
+  a list of them and one button, **Install and allow all**. Steam installs them, and the button turns into **Join again**.
 - Mods marked `host_only` only need to be on the host.
 
 **Achievements**
