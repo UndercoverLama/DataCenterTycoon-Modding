@@ -357,6 +357,12 @@ Every function and event with its parameters is in Reference.md.
 - When the host starts a game from the lobby, or a player joins a running game, a player who has every mod gets them
   switched on and plays. A player who misses any (or has not allowed one with program logic yet) lands in the own menu with
   a list of them and one button, **Install and allow all**. Steam installs them, and the button turns into **Join again**.
+- A mod in another version than the host's is on that list too, with both versions. The button asks Steam for the newest
+  version; whoever has the older one needs the update (Steam fetches updates when it starts). The host sees a note with the
+  mod's name when a player could not come along for that.
+- **For mod authors who host:** the copy in your `Saved/Mods` folder wins over the Workshop item. If its `version` is not the
+  one on the Workshop, nobody can join you with that mod. Publish the update first (and raise `version` with it), or test
+  with the Workshop copy.
 - Mods marked `host_only` only need to be on the host.
 
 **Achievements**
@@ -410,7 +416,9 @@ working. Go online in Steam (or restart it); the game notices by itself.
 - After changing a mod's files, go back to the main menu and start or load the game again. Values are applied when a game
   starts.
 - Test once in a new game and once by loading a save that already had the mod.
-- For co-op mods, test with a friend: host with the mod, friend joins.
+- For co-op mods, test with a friend: host with the mod, friend joins. Both need the same `version` of it: publish your
+  update before the test, your friend gets it from the Workshop. `Saved/Logs/DCTMods.log` on both machines says why a
+  join was refused.
 
 ## 16. Limits you should know
 
